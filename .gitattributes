@@ -1,0 +1,7 @@
+# Script/seed chạy trong container Linux: giữ LF, không để Git đổi sang CRLF trên Windows
+*.sh text eol=lf
+*.sql text eol=lf
+*.py text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+seed/out/* -text

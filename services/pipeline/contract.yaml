@@ -1,0 +1,68 @@
+# Data contract (kiểu ODCS) trên tầng Silver. Mỗi check là một câu SQL trả về CÁC DÒNG VI PHẠM
+# (cột đầu tiên = mã dòng). Số dòng trả về = số vi phạm; 0 = đạt. View: silver_<bảng>.
+apiVersion: v3.0.0
+kind: DataContract
+id: vin-day28-silver
+version: 1.0.0
+status: active
+datasets:
+  accounts:
+    checks:
+      - name: accounts_not_empty
+        sql: "SELECT 'accounts' AS id WHERE (SELECT count(*) FROM silver_accounts) = 0"
+      - name: accounts_id_unique
+        sql: "SELECT id FROM silver_accounts GROUP BY id HAVING count(*) > 1"
+      - name: accounts_id_format
+        sql: "SELECT id FROM silver_accounts WHERE NOT regexp_matches(id, '^C-[0-9]+$')"
+      - name: accounts_name_not_blank
+        sql: "SELECT id FROM silver_accounts WHERE display_name IS NULL OR trim(display_name) = ''"
+      - name: accounts_region_not_blank
+        sql: "SELECT id FROM silver_accounts WHERE region IS NULL OR trim(region) = ''"
+      - name: accounts_segment_domain
+        sql: "SELECT id FROM silver_accounts WHERE segment IS NULL OR segment NOT IN ('sme','mid','enterprise')"
+      - name: accounts_status_domain
+        sql: "SELECT id FROM silver_accounts WHERE status IS NULL OR status NOT IN ('active','paused','pending')"
+      - name: accounts_credit_non_negative
+        sql: "SELECT id FROM silver_accounts WHERE credit_vnd IS NULL OR credit_vnd < 0"
+      - name: accounts_credit_within_segment_cap
+        sql: >
+          SELECT id FROM silver_accounts WHERE credit_vnd > CASE segment
+            WHEN 'sme' THEN 400000000 WHEN 'mid' THEN 2000000000 WHEN 'enterprise' THEN 10000000000 ELSE 0 END
+  orders:
+    checks:
+      - name: orders_id_unique
+        sql: "SELECT id FROM silver_orders GROUP BY id HAVING count(*) > 1"
+      - name: orders_id_format
+        sql: "SELECT id FROM silver_orders WHERE NOT regexp_matches(id, '^O-[0-9]+$')"
+      - name: orders_status_domain
+        sql: "SELECT id FROM silver_orders WHERE status IS NULL OR status NOT IN ('draft','confirmed','paid')"
+      - name: orders_amount_non_negative
+        sql: "SELECT id FROM silver_orders WHERE amount_vnd IS NULL OR amount_vnd < 0"
+      - name: orders_account_fk
+        sql: "SELECT o.id FROM silver_orders o LEFT JOIN silver_accounts a ON a.id = o.account_id WHERE a.id IS NULL"
+  credit_requests:
+    checks:
+      - name: requests_id_unique
+        sql: "SELECT id FROM silver_credit_requests GROUP BY id HAVING count(*) > 1"
+      - name: requests_amount_positive
+        sql: "SELECT id FROM silver_credit_requests WHERE requested_vnd IS NULL OR requested_vnd <= 0"
+      - name: requests_status_domain
+        sql: "SELECT id FROM silver_credit_requests WHERE status IS NULL OR status NOT IN ('submitted','approved','rejected')"
+      - name: requests_reason_not_blank
+        sql: "SELECT id FROM silver_credit_requests WHERE reason IS NULL OR trim(reason) = ''"
+      - name: requests_idempotency_key_length
+        sql: "SELECT id FROM silver_credit_requests WHERE idempotency_key IS NULL OR length(idempotency_key) < 8 OR length(idempotency_key) > 80"
+      - name: requests_account_fk
+        sql: "SELECT r.id FROM silver_credit_requests r LEFT JOIN silver_accounts a ON a.id = r.account_id WHERE a.id IS NULL"
+  documents:
+    checks:
+      - name: docs_not_empty
+        sql: "SELECT 'documents' AS id WHERE (SELECT count(*) FROM silver_documents) = 0"
+      - name: docs_id_format
+        sql: "SELECT id FROM silver_documents WHERE NOT regexp_matches(id, '^DOC-(CREDIT|ORDER|DATA|OPS|PRIVACY|AGENT|VENDOR)-[0-9]{2}$')"
+      - name: docs_title_content_not_blank
+        sql: "SELECT id FROM silver_documents WHERE title IS NULL OR trim(title) = '' OR content IS NULL OR trim(content) = ''"
+      - name: docs_min_role_domain
+        sql: "SELECT id FROM silver_documents WHERE min_role IS NULL OR min_role NOT IN ('viewer','analyst','admin')"
+      - name: docs_category_domain
+        sql: "SELECT id FROM silver_documents WHERE category IS NULL OR category NOT IN ('credit','order','data','ops','privacy','agent','vendor')"
