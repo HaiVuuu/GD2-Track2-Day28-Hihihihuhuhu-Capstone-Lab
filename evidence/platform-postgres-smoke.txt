@@ -1,0 +1,18 @@
+agent
+airflow
+capstone
+langfuse
+litellm
+
+logical|vector
+
+agent_app|f|f
+agent_state|f|f
+airflow|f|f
+cdc|f|t
+ingest|f|f
+langfuse|f|f
+litellm|f|f
+
+PASS: fresh-volume database initialization; 5 DBs, 7 non-superuser roles, CDC replication, logical WAL, pgvector
+Removed only temporary project vin-day28-platform-smoke and its test volume; main project untouched.

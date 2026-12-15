@@ -457,6 +457,7 @@ def test_agent_api_login_rbac_hitl_and_isolation():
     )
     assert a_resume.status_code == 200
     assert a_resume.json()["status"] == "done"
+    assert "create_credit_request" in a_resume.json()["tool_calls"]
     assert len(gw.created_keys) == 1
 
     # Analyst can read own thread

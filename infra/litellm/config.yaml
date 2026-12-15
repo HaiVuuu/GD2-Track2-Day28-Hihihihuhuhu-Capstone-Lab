@@ -1,0 +1,66 @@
+{
+  "model_list": [
+    {
+      "model_name": "llm",
+      "litellm_params": {
+        "model": "os.environ/LLM_MODEL",
+        "api_key": "os.environ/LLM_API_KEY"
+      },
+      "model_info": {
+        "input_cost_per_token": "os.environ/LLM_INPUT_COST",
+        "output_cost_per_token": "os.environ/LLM_OUTPUT_COST"
+      }
+    },
+    {
+      "model_name": "embed",
+      "litellm_params": {
+        "model": "openai/embed",
+        "api_base": "http://vllm-embedding:8000/v1",
+        "api_key": "offline"
+      },
+      "model_info": {
+        "mode": "embedding",
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0
+      }
+    }
+  ],
+  "mcp_servers": {
+    "mcp_data": {
+      "url": "http://mcp-data:8000/mcp",
+      "transport": "http",
+      "extra_headers": [
+        "authorization",
+        "traceparent"
+      ]
+    },
+    "mcp_knowledge": {
+      "url": "http://mcp-knowledge:8000/mcp",
+      "transport": "http",
+      "extra_headers": [
+        "authorization",
+        "traceparent"
+      ]
+    },
+    "mcp_actions": {
+      "url": "http://mcp-actions:8000/mcp",
+      "transport": "http",
+      "extra_headers": [
+        "authorization",
+        "traceparent"
+      ]
+    }
+  },
+  "litellm_settings": {
+    "callbacks": [
+      "prometheus",
+      "langfuse"
+    ],
+    "set_verbose": false,
+    "drop_params": true
+  },
+  "general_settings": {
+    "master_key": "os.environ/LITELLM_MASTER_KEY",
+    "database_url": "os.environ/DATABASE_URL"
+  }
+}

@@ -1,0 +1,2 @@
+.venv/bin/python scripts/check-platform.py
+PASS: topology, localhost ports, RAM/readiness, model isolation, 10 scrapes, dashboard, heartbeat SLO, secret scan

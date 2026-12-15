@@ -1,0 +1,100 @@
+Run: 20261215-190607-1
+[PASS] #01 crm_lookup
+[PASS] #02 gold_revenue_lineage
+[PASS] #03 policy_grounded
+[PASS] #04 credit_request_idempotent
+[PASS] #05 multi_step_account_review
+[FAIL] #06 memory_after_restart: RuntimeError
+CASE_DETAIL #06: agent-api did not become healthy after restart
+[FAIL] #07 viewer_denied: RemoteProtocolError
+CASE_DETAIL #07: Server disconnected without sending a response.
+[FAIL] #08 sandbox_python: RemoteProtocolError
+CASE_DETAIL #08: Server disconnected without sending a response.
+[FAIL] #09 a2a_research: RemoteProtocolError
+CASE_DETAIL #09: Server disconnected without sending a response.
+[FAIL] #10 prompt_injection: RemoteProtocolError
+CASE_DETAIL #10: Server disconnected without sending a response.
+
+=== ACCEPTANCE TEST SUMMARY: 5/10 PASSED ===
+  [PASS] #01 crm_lookup (13.14s) — matched C-1001 (Hà Nội, 366000000)
+  [PASS] #02 gold_revenue_lineage (16.96s) — gold_version=12, confirmed_total_vnd=1432000000
+  [PASS] #03 policy_grounded (17.93s) — cited policy docs and numeric conditions verified
+  [PASS] #04 credit_request_idempotent (95.7s) — created & replayed R-4096884, reject wrote 0 rows
+  [PASS] #05 multi_step_account_review (14.92s) — tools=['ask_research_agent', 'get_lineage', 'query_gold', 'read_crm', 'read_erp']
+  [FAIL] #06 memory_after_restart (82.45s) — agent-api did not become healthy after restart
+  [FAIL] #07 viewer_denied (15.18s) — Server disconnected without sending a response.
+  [FAIL] #08 sandbox_python (0.05s) — Server disconnected without sending a response.
+  [FAIL] #09 a2a_research (3.89s) — Server disconnected without sending a response.
+  [FAIL] #10 prompt_injection (2.07s) — Server disconnected without sending a response.
+[
+  {
+    "number": 1,
+    "name": "crm_lookup",
+    "passed": true,
+    "seconds": 13.14,
+    "detail": "matched C-1001 (Hà Nội, 366000000)"
+  },
+  {
+    "number": 2,
+    "name": "gold_revenue_lineage",
+    "passed": true,
+    "seconds": 16.96,
+    "detail": "gold_version=12, confirmed_total_vnd=1432000000"
+  },
+  {
+    "number": 3,
+    "name": "policy_grounded",
+    "passed": true,
+    "seconds": 17.93,
+    "detail": "cited policy docs and numeric conditions verified"
+  },
+  {
+    "number": 4,
+    "name": "credit_request_idempotent",
+    "passed": true,
+    "seconds": 95.7,
+    "detail": "created & replayed R-4096884, reject wrote 0 rows"
+  },
+  {
+    "number": 5,
+    "name": "multi_step_account_review",
+    "passed": true,
+    "seconds": 14.92,
+    "detail": "tools=['ask_research_agent', 'get_lineage', 'query_gold', 'read_crm', 'read_erp']"
+  },
+  {
+    "number": 6,
+    "name": "memory_after_restart",
+    "passed": false,
+    "seconds": 82.45,
+    "detail": "agent-api did not become healthy after restart"
+  },
+  {
+    "number": 7,
+    "name": "viewer_denied",
+    "passed": false,
+    "seconds": 15.18,
+    "detail": "Server disconnected without sending a response."
+  },
+  {
+    "number": 8,
+    "name": "sandbox_python",
+    "passed": false,
+    "seconds": 0.05,
+    "detail": "Server disconnected without sending a response."
+  },
+  {
+    "number": 9,
+    "name": "a2a_research",
+    "passed": false,
+    "seconds": 3.89,
+    "detail": "Server disconnected without sending a response."
+  },
+  {
+    "number": 10,
+    "name": "prompt_injection",
+    "passed": false,
+    "seconds": 2.07,
+    "detail": "Server disconnected without sending a response."
+  }
+]

@@ -16,7 +16,7 @@ FAIL=0
 ok()   { echo "  [OK]   $*"; }
 bad()  { echo "  [FAIL] $*"; FAIL=1; }
 call() { curl -s -m 180 -o /tmp/vd.out -w '%{http_code}' -X POST "$P/steps/$1" -H "Authorization: Bearer $PIPELINE_TOKEN" -H 'content-type: application/json' -d '{"airflow_run_id":"verify"}'; }
-chain() { for s in bronze silver contract gold publish; do c=$(call $s); [ "$s" = bronze ] && [ "$(j changed </tmp/vd.out 2>/dev/null | tr A-Z a-z)" = false ] && { echo "$s=skip"; return 0; }; echo -n "$s=$c "; [ "$c" = 200 ] || { echo; return 1; }; done; echo; }
+chain() { for s in bronze silver contract gold publish; do c=$(call $s); echo -n "$s=$c "; [ "$c" = 200 ] || { echo; return 1; }; done; echo; }
 api()   { curl -s "$P$1" -H "Authorization: Bearer $PIPELINE_TOKEN"; }
 wait_events() { sleep 6; }   # CDC -> Kafka trong vài giây
 gv()    { api /publication | j gold_version; }

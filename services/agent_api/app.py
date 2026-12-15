@@ -14,11 +14,11 @@ from contextlib import asynccontextmanager
 from typing import Any, Callable
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Response
-from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, ToolMessage
 from langchain_core.tools import StructuredTool
 from langchain_openai import ChatOpenAI
 from langgraph.checkpoint.memory import MemorySaver
-from langgraph.prebuilt import create_react_agent
+from langchain.agents import create_agent
 from langgraph.types import Command, interrupt
 from pydantic import BaseModel, Field
 
@@ -101,7 +101,8 @@ def _default_model_factory(traceparent: str) -> Any:
         api_key=api_key,
         temperature=0,
         max_tokens=max_tokens,
-        default_headers={"traceparent": traceparent},
+        default_headers={"x-day28-agent-trace-id": traceparent.split("-")[1]},
+        extra_body={"metadata": {"agent_trace_id": traceparent.split("-")[1]}},
     )
 
 
@@ -136,6 +137,12 @@ def _extract_last_ai_text(messages: list[BaseMessage]) -> str:
 def _extract_tool_calls(messages: list[BaseMessage], start_idx: int) -> list[str]:
     names: list[str] = []
     for msg in messages[start_idx:]:
+        # On HITL resume the AI call is already in the checkpoint; the new
+        # ToolMessage proves which pending tool actually executed this turn.
+        if isinstance(msg, ToolMessage) and msg.name:
+            short = normalize_tool_name(msg.name)
+            if short not in names:
+                names.append(short)
         if isinstance(msg, AIMessage) and getattr(msg, "tool_calls", None):
             for tc in msg.tool_calls:
                 raw = tc.get("name", "") if isinstance(tc, dict) else getattr(tc, "name", "")
@@ -206,7 +213,7 @@ def create_app(
     ) -> list[StructuredTool]:
         """Construct LangChain tools with role-based denial wrappers and HITL approval on writes."""
 
-        def make_denied_tool(tool_name: str, description: str) -> StructuredTool:
+        def make_denied_tool(tool_name: str, description: str, args_schema: Any) -> StructuredTool:
             async def _deny(**kwargs: Any) -> str:
                 if tool_name not in denied_tools:
                     denied_tools.append(tool_name)
@@ -217,6 +224,7 @@ def create_app(
                 coroutine=_deny,
                 name=tool_name,
                 description=description,
+                args_schema=args_schema,
             )
 
         async def _call_mcp_with_trace(tool_name: str, args: dict[str, Any]) -> str:
@@ -294,21 +302,29 @@ def create_app(
             clean_account = account_id.strip()
             clean_reason = reason.strip()
 
-            decision = interrupt(
-                {
-                    "action": "create_credit_request",
-                    "account_id": clean_account,
-                    "requested_vnd": requested_vnd,
-                    "reason": clean_reason,
-                    "message": (
-                        f"Cần phê duyệt nâng hạn mức {requested_vnd:,} VND cho khách hàng {clean_account}. "
-                        f"Lý do: {clean_reason}"
-                    ),
-                }
-            )
-            approved = bool(decision.get("approved")) if isinstance(decision, dict) else bool(decision)
-            if not approved:
-                return "Người duyệt đã từ chối yêu cầu nâng hạn mức. Không có bản ghi nào được tạo trong ERP."
+            with tracer.tool_span(
+                trace_obj,
+                tool_name="create_credit_request:approval",
+                args={"account_id":clean_account,"requested_vnd":requested_vnd,"reason":clean_reason},
+            ) as approval_span:
+                approval_span["output"] = {"status":"approval_pending"}
+                decision = interrupt(
+                    {
+                        "action": "create_credit_request",
+                        "account_id": clean_account,
+                        "requested_vnd": requested_vnd,
+                        "reason": clean_reason,
+                        "message": (
+                            f"Cần phê duyệt nâng hạn mức {requested_vnd:,} VND cho khách hàng {clean_account}. "
+                            f"Lý do: {clean_reason}"
+                        ),
+                    }
+                )
+                approved = bool(decision.get("approved")) if isinstance(decision, dict) else bool(decision)
+                approval_span["output"] = {"approved": approved}
+                if not approved:
+                    return "Người duyệt đã từ chối yêu cầu nâng hạn mức. Không có bản ghi nào được tạo trong ERP."
+
 
             idem_key = compute_idempotency_key(thread_key, clean_account, requested_vnd, clean_reason)
             return await _call_mcp_with_trace(
@@ -358,10 +374,11 @@ def create_app(
 
         built: list[StructuredTool] = []
         for name, fn, desc in tool_specs:
+            typed_tool = StructuredTool.from_function(coroutine=fn, name=name, description=desc)
             if check_tool_permission(claims.role, name):
-                built.append(StructuredTool.from_function(coroutine=fn, name=name, description=desc))
+                built.append(typed_tool)
             else:
-                built.append(make_denied_tool(name, desc))
+                built.append(make_denied_tool(name, desc, typed_tool.args_schema))
         return built
 
     async def _run_graph(
@@ -396,10 +413,10 @@ def create_app(
                 denied_tools=denied_tools,
             )
             model = make_model(traceparent)
-            agent = create_react_agent(
+            agent = create_agent(
                 model=model,
                 tools=tools,
-                prompt=SYSTEM_PROMPT,
+                system_prompt=SYSTEM_PROMPT,
                 checkpointer=saver,
             )
 

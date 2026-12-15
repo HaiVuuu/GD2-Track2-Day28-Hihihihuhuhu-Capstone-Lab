@@ -1,0 +1,6 @@
+counts: 200|2000|300
+privileges: t|f|f|t|t
+publication: 3
+segment caps: 0
+PASS: integrated Platform bootstrap + Hung schema/seed, least-privilege grants, CDC publication, valid segment caps
+Temporary project and test volume removed; main project volumes untouched.

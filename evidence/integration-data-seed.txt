@@ -1,0 +1,4 @@
+seed=28 accounts=200 orders=2000 requests=300 docs=45 sha256=b35ecdb6b04e64072f3db2e16d8fa3965145fb9f8fd2f1cc76ce8c87f83f33f6
+seed=28 accounts=200 orders=2000 requests=300 docs=45 sha256=b35ecdb6b04e64072f3db2e16d8fa3965145fb9f8fd2f1cc76ce8c87f83f33f6
+seed=29 accounts=200 orders=2000 requests=300 docs=45 sha256=a2b0bf850ca27b422236cc41c67e5699c71abe425782420cc6cc0b7ee57be815
+PASS: same seed byte-identical; different seed changes SQL; committed seed matches generator; 40+ documents, 7 categories, restricted-role and injection document present

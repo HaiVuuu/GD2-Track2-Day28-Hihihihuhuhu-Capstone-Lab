@@ -1,0 +1,6 @@
+Model: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+Revision: e8f8c211226b894fcb81acc59f3b34ba3efd5f42
+config hidden_size: 384
+model.safetensors bytes: 470641600
+weights SHA256: eaa086f0ffee582aeb45b36e34cdd1fe2d6de2bef61f8a559a1bbc9bd955917b
+Download verified; embedding API response not yet verified.

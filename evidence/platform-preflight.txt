@@ -1,0 +1,5 @@
+Set LLM_API_KEY in .llm.env
+Set LLM_INPUT_COST in .llm.env
+Set LLM_OUTPUT_COST in .llm.env
+LLM_INPUT_COST must be positive USD per token for the chosen provider
+LLM_OUTPUT_COST must be positive USD per token for the chosen provider

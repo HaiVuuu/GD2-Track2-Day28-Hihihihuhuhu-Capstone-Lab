@@ -1,0 +1,14 @@
+Run: 20261215-185110-1
+[PASS] #01 crm_lookup
+
+=== ACCEPTANCE TEST SUMMARY: 1/1 PASSED ===
+  [PASS] #01 crm_lookup (95.38s) — matched C-1001 (Hà Nội, 366000000)
+[
+  {
+    "number": 1,
+    "name": "crm_lookup",
+    "passed": true,
+    "seconds": 95.38,
+    "detail": "matched C-1001 (Hà Nội, 366000000)"
+  }
+]

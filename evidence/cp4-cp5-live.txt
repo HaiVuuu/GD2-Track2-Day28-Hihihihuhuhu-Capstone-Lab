@@ -1,0 +1,10 @@
+2026-12-15 18:14:57 +0700
+3 MCP servers: describe_dataset, read_crm, read_erp, query_gold, get_lineage, search_documents, get_document, create_credit_request
+read_erp: viewer denied at backend AND direct MCP
+create_credit_request: viewer denied at backend AND direct MCP
+LiteLLM /mcp forwards analyst JWT to mcp-data successfully
+create_credit_request replay: same request ID, SQL count = 1
+A2A card public; task without bearer rejected
+Sandbox real computation 1..100 = 5050, runtime=runc
+Sandbox real outbound connection rejected
+PASS CP4 MCP/RBAC/idempotency/A2A auth + CP5 sandbox; chat/memory/HITL covered by acceptance separately

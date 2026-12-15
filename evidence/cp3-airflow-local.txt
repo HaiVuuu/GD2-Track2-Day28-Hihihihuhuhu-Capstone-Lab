@@ -1,0 +1,6 @@
+2026-12-15 18:37:16 +0700
+Failure run: scheduled__2026-12-15T11:33:00+00:00
+Task states: {"cdc_to_bronze": "success", "has_changes": "success", "bronze_to_silver": "success", "publish": "upstream_failed", "contract_check": "failed", "silver_to_gold": "upstream_failed"}
+Gold preserved at version 11
+Recovery run: cp3-recovery-1797334431 success; original credit restored
+PASS: actual Airflow contract failure -> upstream_failed publish -> Gold held -> recovery green
