@@ -1,4 +1,4 @@
-2026-12-15 19:05:04 +0700
+2026-12-15 20:29:32 +0700
 Prometheus: 10/10 targets UP
 SLO rules: loaded, evaluation healthy
 Panel Targets UP: samples present
@@ -10,8 +10,8 @@ Panel Gold version: samples present
 Panel CDC delay (s): samples present
 Panel Sandbox runs: samples present
 Panel A2A tasks: samples present
-Panel LiteLLM spend (USD): NO FINITE DATA
-Panel LiteLLM tokens: NO FINITE DATA
+Panel LiteLLM spend (USD): samples present
+Panel LiteLLM tokens: samples present
 Panel Qdrant collections: samples present
 Panel Availability (1h): samples present
 Panel MCP calls: samples present

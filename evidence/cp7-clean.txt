@@ -1,0 +1,10 @@
+Started: 2026-12-15 20:11:23 +0700
+Source commit: a6c044e2b854fb4dc994a9c6a96e3d32166a7d1e
+Fresh volume prefix: vin-day28-cp7-20261215-201123
+Verified: no volume in this namespace existed before startup
+Verified: clean local Git clone; model/download and Docker image cache reused
+PASS: make up on fresh volumes (includes data bootstrap)
+PASS: make verify after clean startup
+PASS: 3 consecutive complete acceptance runs
+Previous volume namespace preserved; active namespace recorded privately in main .env
+PASS CP7; completed: 2026-12-15 20:28:01 +0700

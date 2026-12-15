@@ -1,0 +1,15 @@
+Run: 20261215-200927-1
+[RUN] #06 memory_after_restart
+[PASS] #06 memory_after_restart
+
+=== ACCEPTANCE TEST SUMMARY: 1/1 PASSED ===
+  [PASS] #06 memory_after_restart (75.44s) — remembered C-1001 across restart (17.03s), messages=6
+[
+  {
+    "number": 6,
+    "name": "memory_after_restart",
+    "passed": true,
+    "seconds": 75.44,
+    "detail": "remembered C-1001 across restart (17.03s), messages=6"
+  }
+]

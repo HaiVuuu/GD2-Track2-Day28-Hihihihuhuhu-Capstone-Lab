@@ -23,6 +23,9 @@ try {
   await page.waitForTimeout(3000);
   await fs.writeFile('.work/grafana-layout.json',JSON.stringify(await page.locator('[data-panelid]').evaluateAll(es=>es.map(e=>({id:e.getAttribute('data-panelid'),rect:e.getBoundingClientRect().toJSON(),style:getComputedStyle(e).visibility})))));
   await page.screenshot({path:'evidence/cp6-grafana.png',fullPage:false,animations:'disabled'});
+  await page.getByText('LiteLLM spend (USD)',{exact:true}).evaluate(el=>el.scrollIntoView({block:'center'}));
+  await page.waitForTimeout(1500);
+  await page.screenshot({path:'evidence/cp6-grafana-costs.png',fullPage:false,animations:'disabled'});
  } else {
   await page.setViewportSize({width:1600,height:1100});
   await page.goto('http://127.0.0.1:28109/auth/sign-in',{waitUntil:'domcontentloaded'});

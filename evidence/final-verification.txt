@@ -1,0 +1,7 @@
+.venv/bin/python scripts/day28.py verify
+agent: healthy
+pipeline: healthy
+grafana: healthy
+litellm: healthy
+Prometheus: 10/10 targets UP
+Langfuse health and SLO evaluation: OK. Inspect trace/panel evidence separately.

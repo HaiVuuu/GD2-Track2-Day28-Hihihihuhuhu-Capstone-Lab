@@ -60,3 +60,5 @@ CI tự kiểm Compose, scan cấu hình/secret và promtool; không cần API k
 vLLM amd64 không sẵn sàng trên Rosetta; override ARM64 dùng Sentence Transformers native, cùng model/revision 384 chiều, offline và chỉ truy cập qua LiteLLM. Giá Gemini hiện cấu hình USD/token: input 0.00000030, output 0.00000250; đây là ước tính theo bảng giá, không khẳng định số tiền thực bị trừ ở free tier. `drop_params` bỏ temperature không được Gemini hỗ trợ.
 
 Redis của Langfuse dùng `REDIS_SOCKET_TIMEOUT_MS=0` để socket watchdog không cắt kết nối queue đang chờ; vẫn giữ healthcheck và xác thực Redis. Cấu hình theo [tài liệu Langfuse](https://langfuse.com/self-hosting/configuration).
+
+`make up` giờ bootstrap đầy đủ CDC/Gold/serving và tài liệu sau khi service healthy, nên `make up && make test` không phụ thuộc việc chờ DAG lần đầu. `scripts/verify-clean.py` lưu commit nguồn, xác minh namespace volume chưa tồn tại rồi kiểm clone sạch; volume cũ được giữ. `scripts/collect-runtime.py` đo RAM/CPU/health, runtime sandbox và spend theo virtual key, không lưu secret.

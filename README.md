@@ -2,7 +2,7 @@
 
 Nền tảng CRM/ERP → CDC → Delta Lake → Agent, với JWT/RBAC, HITL, sandbox, metrics và trace. Phân công đầy đủ tại [TASK.md](TASK.md), hợp đồng tại [docs/](docs/ARCHITECTURE.md).
 
-**Trạng thái 15/12/2026:** đã dừng theo yêu cầu người dùng, giữ dữ liệu và thay đổi local. Data của Hùng đã tích hợp; CP1–CP5 có bằng chứng local, CP6 có metric/trace/ảnh. Acceptance đầy đủ gần nhất đạt **5/10** do Agent restart vượt60s và các case sau mất kết nối; chưa đạt10/10×3, CP7/alert drill chưa chạy. [Issue và checklist bàn giao](docs/READINESS.md), [báo cáo](submission/REPORT.md).
+**Trạng thái 15/12/2026:** đã nghiệm thu kỹ thuật CP1–CP7, **10/10 acceptance trong 3 lần liên tiếp**, 22 dịch vụ healthy, Prometheus 10/10 và alert firing/resolved thực. Data của Hùng đã tích hợp. [Báo cáo và số đo](submission/REPORT.md), [checklist bàn giao](docs/READINESS.md), [PR#3 chờ review nhóm](https://github.com/HaiVuuu/K5-Track2-Day28-Hihihihuhuhu-Capstone-Lab/pull/3).
 
 ## Chạy từ máy mới (9 lệnh)
 

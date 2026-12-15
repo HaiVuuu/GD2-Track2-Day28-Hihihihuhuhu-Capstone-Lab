@@ -18,7 +18,8 @@ for line in objects:
     blob=subprocess.check_output(['git','cat-file','blob',sha.decode()],cwd=ROOT)
     count+=1
     if pattern.search(blob) or any(value in blob for value in values):found.append(path.decode(errors='replace'))
-text=f'Scanned {count} historical blobs.\n'
+revision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
+text=f'Reachable history at HEAD: {revision}\nScanned {count} historical blobs.\n'
 text+='FAIL: inspect possible secrets at these paths (values omitted): '+', '.join(sorted(set(found))) if found else 'PASS: no configured secrets or recognized provider/private keys found in reachable Git history.'
 (ROOT/'evidence/secret-history.txt').write_text(text+'\n')
 print(text)

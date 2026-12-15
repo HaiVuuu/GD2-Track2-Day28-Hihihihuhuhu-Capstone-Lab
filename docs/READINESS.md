@@ -1,48 +1,30 @@
-# Bàn giao khi dừng — 15/12/2026, khoảng 19:13 (UTC+7)
+# Kết quả cuối và bàn giao — 15/12/2026
 
-**Đã dừng theo yêu cầu người dùng.** Không chạy tiếp acceptance, build hoặc gọi Gemini. Đã yêu cầu dừng riêng stack `vin-day28`; giữ volume/dữ liệu, API key local, image và toàn bộ thay đổi mã. Chưa commit/push/PR phần Minh. Xem log dừng `.work/stopped-on-user-request.log` (local, không nộp như log nghiệm thu).
+**Phần triển khai/nghiệm thu kỹ thuật của Minh đã hoàn tất.** Xem [báo cáo](../submission/REPORT.md) và [PR#3](https://github.com/HaiVuuu/K5-Track2-Day28-Hihihihuhuhu-Capstone-Lab/pull/3).
 
-## 1. Vì sao chạy lâu / issue đang có
+## Đã đạt
 
-| Mức | Issue quan sát được | Ảnh hưởng và trạng thái |
-|---|---|---|
-| P1 | Agent khởi động lại lâu hơn ngưỡng chờ 60 giây | Suite đầy đủ `acceptance-20261215-190607-1.txt` đạt **5/10**: case6 timeout health sau restart; case7–10 mất kết nối khi Agent chưa phục hồi. Sau đó Agent đã healthy trở lại. Đã đổi timeout test thành300s, **chưa nghiệm thu xong** thay đổi này. Chưa chứng minh checkpoint sau restart ở case6. |
-| P1 | Gateway đọc policy từng timeout | Lần `185846` fail case3 `/tools/call get_document` HTTP400 với detail rỗng; client gateway có timeout25s. Lần sau case3 đã đạt. Cần xác định/tối ưu độ trễ và đảm bảo ổn định, không chỉ tăng timeout. |
-| P1 | CPU tải cao khi chạy toàn bộ stack | Host load average đo khoảng26,6; ClickHouse có693 thread, Airflow scheduler dùng CPU cao. Đã giảm thread nền ClickHouse (đo lại157), giảm Airflow parallelism4/parsing1 và giảm tần suất parse; **chưa có bộ10 case đạt sau tuning**. Đây là yếu tố có thể góp phần gây timeout, chưa chứng minh là nguyên nhân duy nhất. |
-| P2 | Langfuse ingestion trễ | Worker có log socket timeout30s/missing lock/stalled job; truy vấn trace đôi lúc RemoteProtocolError. Đã tránh trace root bị callback LiteLLM ghi đè, dùng Connection:close và retry GET. Trace thật đã xuất hiện, ảnh đã kiểm tra; độ ổn định ingestion vẫn cần kiểm lại. |
-| P2 | Kafka healthcheck timeout | CLI list topic vượt timeout5s dù từng trả danh sách topic. Đã sửa cấu hình timeout20s/interval30s, **chưa triển khai và xác minh cấu hình mới**. Không tự kết luận Kafka mất dữ liệu; CP2–CP3 trước đó đã đạt. |
-| P2 | Airflow khởi động chậm sau recreate | Scheduler đã healthy; lần đọc trạng thái cuối webserver còn starting. Log cho thấy migration xong và Gunicorn bắt đầu, chưa có xác nhận cuối webserver healthy trước khi dừng. |
+- 14/14 test offline; static/secret và GitHub Actions đạt.
+- CP1: Gemini đúng provider, chat/tool calling, embedding 384, virtual key/budget và DB.
+- CP2–CP3: CDC/lakehouse/contract/quarantine/recovery/delete/replay/SQL, Airflow failure/recovery và 45 tài liệu/search/role filter, có log local.
+- CP4–CP5: gateway JWT/RBAC/idempotency/A2A, HITL, checkpoint sau restart, sandbox runc và outbound bị chặn.
+- CP6: 10/10 scrape targets; 15 panel có mẫu hữu hạn; ảnh Grafana/Langfuse thật; ScrapeDown FIRING khi dừng Pipeline và RESOLVED sau start lại.
+- CP7: clone sạch tại commit a6c044e, namespace 9 volume mới chưa tồn tại; `make up` + bootstrap + `make verify` đạt. **3 lần đầy đủ 10/10 liên tiếp**, tổng 30 case; case an toàn 4/7/10 đều 3/3. Cache image/model được dùng lại, không xóa volume cũ.
+- Snapshot cuối: 22/22 healthy, RAM 7,58 GiB; runtime thực runc; không OOMKilled. Chi phí gateway quan sát qua hai namespace khoảng USD 0.125163, là ước tính theo token/bảng giá.
 
-Docker RAM và API key **không còn là mục thiếu**: người dùng đã cấp12GiB trong UI (engine khoảng11,91GiB) và Gemini đã gọi thành công. Không thiếu data của Hùng.
+## Issue cũ và trạng thái
 
-## 2. Những gì đã hoàn thành và có bằng chứng
+Key OpenAI invalid đã sửa sang Gemini; RAM Docker đã cấp 12 GiB. vLLM giả lập được thay bằng server ARM native theo SERVICES.md. Sửa MCP JSON datetime, gateway JWT/SSE/namespaced tools, create_agent, HITL/ToolMessage, root trace Langfuse. Giảm thread ClickHouse/Airflow, tắt Redis socket watchdog cho queue; model request có timeout rõ ràng. Bộ 5/10 cũ fail vì restart timeout 60s; ba bộ mới đều đã qua restart thật. Giữ log chẩn đoán cũ để đối chiếu, không tính vào ba bộ đạt.
 
-- Pull Data của Hùng `a8aa504`/`c877f2c`, tích hợp Compose22 dịch vụ +1job, cấu hình mạng/secret/budget/quan sát.
-- **14/14 offline tests**; static topology/secret và promtool đạt ở lần kiểm gần nhất.
-- **CP1 đạt:** Gemini qua LiteLLM, embed384, budget/key, logical WAL/vector.
-- **CP2–CP3 local đạt:** bootstrap seed/Gold/45docs, CDC/contract/quarantine/recovery/delete/replay/SQL, Airflow fail chặn publish và recovery, search/role filter.
-- **CP4–CP5 kiểm riêng đạt:** gatewayJWT/RBAC/idempotency/A2A/sandbox thực runc, mạng outbound bị chặn.
-- **CP6 API đạt lần đầu:**10/10 targets,13panel có dữ liệu hữu hạn, Agent root/session/tool và LiteLLM trace. Đã sửa tên metric spend/token nhưng chưa kiểm CP6 lại sau sửa. Ảnh `cp6-grafana.png`, `cp6-langfuse.png` đã xem lại, có biểu đồ/trace thật.
-- Agent chuyển `create_agent`, sửa schema tool bị từ chối, datetime JSON MCP, ToolMessage sau resume, HITL approval span và root trace.
+## Còn bước quy trình nhóm
 
-## 3. Chính xác còn thiếu để nộp bài cuối
+1. Hải hoặc Hùng review/approve PR#3 theo TASK; merge sau review và kiểm tra xanh. Chưa tự ghi nhận approval hoặc merge.
+2. Nhóm nộp link repo công khai lên LMS. Chưa nộp thay khi chưa có thông tin LMS.
 
-1. **Ổn định runtime:** xử lý/tái kiểm startup Agent, timeout gateway/Langfuse, Kafka health, Airflow web. Kiểm tra cả22 dịch vụ healthy trước nghiệm thu; đo latency thay vì chỉ nới timeout.
-2. **Acceptance đủ10/10 trong3lần liên tiếp**, có restart thật và case an toàn4/7/10 đạt3/3. Hiện **chưa có lần10/10**. Bộ5/10 không được coi là đạt. Case7–10 ở bộ này không có kết luận nghiệp vụ vì lỗi kết nối.
-3. **CP7 từ môi trường sạch:** dựng từ checkout sạch/bộ volume mới, bootstrap dữ liệu, `make up && make test` và lưu bằng chứng. Cơ chế `DAY28_VOLUME_PREFIX` đã chuẩn bị trong Compose, **chưa chạy**; không xóa volume hiện có để giả lập hoàn tất.
-4. **CP6 còn alert drill:** dừng Pipeline → ScrapeDown firing → bật lại → resolved, lưu log. Chưa chạy drill. Chạy lại cp6 để xác minh metric spend/token đã sửa và trạng thái cuối.
-5. **Số đo và báo cáo cuối:** snapshot RAM/CPU sau tuning, thời gian/latency từng case, spend từng key/tổng sau nghiệm thu (phân biệt giá ước tính với hóa đơn Google/free tier). Hiện có snapshot trước tuning khoảng8,05GiB và ảnh thật; REPORT vẫn ghi rõ các mục chưa hoàn tất.
-6. **Git và bàn giao nhóm:** quét secret checkout/lịch sử lại sau thay đổi cuối; commit nhánh`feat/infra-litellm-obs` với tác giả Minh, push/PR, thành viên khác review/approve rồi merge theo TASK. Hiện mọi thay đổi phần Minh còn local, chưa có SHA/PR.
-7. **Nộp bài:** xác minh repo công khai clone/chạy được, đủ evidenceCP1–CP7/report/demo và lịch sử3người; nộp link LMS. Chưa thực hiện.
+Không thiếu data của Hùng, key, cấu hình RAM hoặc bằng chứng nghiệm thu công khai. Chưa kiểm biến thể ẩn của giảng viên, tải đồng thời dài hạn, gVisor thật và Qwen local; xem giới hạn trong REPORT.
 
-## 4. Log nghiệm thu cần hiểu đúng
+## Dùng tiếp
 
-- `acceptance-20261215-183938-1.txt`: diagnostic bị dừng sau lỗi trace.
-- `acceptance-20261215-185846-1.txt`: diagnostic bị dừng sau timeout policy.
-- `acceptance-20261215-190607-1.txt`: đầy đủ **5/10**, case6restart timeout,7–10mất kết nối.
-- `acceptance-20261215-191114-1.txt`: **người dùng yêu cầu dừng**, case1đạt, đã bắt đầucase2; exit-15. Không coi là suite hoàn tất hoặc lỗi nghiệp vụ mới.
-- `diagnostic-acceptance-*`: chỉcaseđượcchọn, không thaybộ10.
+`.env` local đã lưu namespace CP7 thành công để dùng lại dữ liệu vừa nghiệm thu; volume cũ vẫn còn trong Docker. Stack hiện đang chạy. `make status`, `make verify`, `make stop` để quản lý; `make up` bật lại và không reset dữ liệu/budget. Container của lượt CP7 dùng bind mount từ clone trong `.work/cp7-checkout-20261215-201123`; giữ thư mục này khi stack đang chạy. Lần `make up` từ checkout chính sẽ cập nhật mount về checkout chính, giữ cùng volume namespace đã lưu.
 
-## 5. Tiếp tục vào lần sau
-
-Đọc file này và REPORT trước. Không in key/password. Kiểm tra thay đổi local, `make check` và14testoffline; bật lại bằng`make up` (tự chọn overrideARM64), chờ đủ22healthy và kiểm tra log startup. Tái hiện riêngcase6trước, rồi mới chạy full10 và3lần liên tiếp. Chỉ chuyển sangCP7/alertdrill/chốtgit khi các issue đã rõ. Không chạy thêm lời gọiLLM khi người dùng chưa yêu cầu tiếp tục.
+Không commit `.env`/`.llm.env`, không gửi key qua chat.

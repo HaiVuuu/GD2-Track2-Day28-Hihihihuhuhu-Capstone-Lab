@@ -82,8 +82,8 @@ def drill():
         compose('stop','pipeline');wait_for(True,180)
         record('Stopped pipeline: ScrapeDown FIRING')
     finally:
-        compose('up','-d','--wait','--wait-timeout','180','pipeline')
-    wait_for(False,90);record('Restarted pipeline: ScrapeDown RESOLVED')
+        compose('start','pipeline')
+    wait_for(False,180);record('Restarted pipeline: ScrapeDown RESOLVED')
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('checkpoint',choices=['cp1','cp6','alert-drill']);args=parser.parse_args()
