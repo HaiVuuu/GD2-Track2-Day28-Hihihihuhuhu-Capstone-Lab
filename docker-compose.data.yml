@@ -1,0 +1,257 @@
+# Mặt phẳng DỮ LIỆU (profile `data`) - phần của Hùng. Minh ghép vào docker-compose.yml chính (`include:` hoặc `-f`).
+# Chạy riêng:  docker compose -p vin-day28 -f docker-compose.data.yml --profile data up -d
+name: vin-day28
+
+x-airflow-common: &airflow-common
+  image: apache/airflow:2.11.1-python3.11
+  profiles: [data]
+  environment: &airflow-env
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:${AIRFLOW_DB_PASSWORD}@postgres:5432/airflow
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AIRFLOW__CORE__FERNET_KEY: ${AIRFLOW_FERNET_KEY}
+    AIRFLOW__WEBSERVER__SECRET_KEY: ${AIRFLOW_SECRET_KEY}
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "false"
+    PIPELINE_URL: http://pipeline:8000
+    PIPELINE_TOKEN: ${PIPELINE_TOKEN}
+    PYTHONPATH: /opt/airflow/dags
+  volumes:
+    - ./airflow/dags:/opt/airflow/dags:ro
+  networks: [core-net]
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    profiles: [data, core]
+    command: ["postgres", "-c", "wal_level=logical", "-c", "max_wal_senders=10", "-c", "max_replication_slots=10"]
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${PG_ADMIN_PASSWORD}
+      POSTGRES_DB: capstone
+      CDC_PASSWORD: ${CDC_PASSWORD}
+      INGEST_DB_PASSWORD: ${INGEST_DB_PASSWORD}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
+      AIRFLOW_DB_PASSWORD: ${AIRFLOW_DB_PASSWORD}
+      LITELLM_DB_PASSWORD: ${LITELLM_DB_PASSWORD}
+      LANGFUSE_DB_PASSWORD: ${LANGFUSE_DB_PASSWORD}
+      AGENT_DB_PASSWORD: ${AGENT_DB_PASSWORD}
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+      - ./postgres/init/00-roles-dbs.sh:/docker-entrypoint-initdb.d/00-roles-dbs.sh:ro
+      - ./postgres/init/10-schema.sql:/docker-entrypoint-initdb.d/10-schema.sql:ro
+      - ./seed/out/seed.sql:/docker-entrypoint-initdb.d/20-seed.sql:ro
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d capstone"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [core-net]
+
+  kafka:
+    image: apache/kafka:3.9.1
+    profiles: [data]
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      KAFKA_NUM_PARTITIONS: 1
+      KAFKA_HEAP_OPTS: -Xmx512m -Xms256m
+    volumes: [kafka-data:/var/lib/kafka/data]
+    mem_limit: 1200m
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 15s
+      retries: 20
+    networks: [core-net]
+
+  connect:
+    image: quay.io/debezium/connect:3.2.0.Final
+    profiles: [data]
+    depends_on:
+      kafka: {condition: service_healthy}
+      postgres: {condition: service_healthy}
+    environment:
+      BOOTSTRAP_SERVERS: kafka:9092
+      GROUP_ID: day28-connect
+      CONFIG_STORAGE_TOPIC: connect_configs
+      OFFSET_STORAGE_TOPIC: connect_offsets
+      STATUS_STORAGE_TOPIC: connect_statuses
+      CONFIG_STORAGE_REPLICATION_FACTOR: 1
+      OFFSET_STORAGE_REPLICATION_FACTOR: 1
+      STATUS_STORAGE_REPLICATION_FACTOR: 1
+      KAFKA_HEAP_OPTS: -Xmx768m -Xms256m
+    ports: ["127.0.0.1:28115:8083"]
+    mem_limit: 1300m
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8083/connectors >/dev/null"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 20s
+    networks: [core-net]
+
+  register-cdc:
+    image: quay.io/debezium/connect:3.2.0.Final
+    profiles: [data]
+    depends_on:
+      connect: {condition: service_healthy}
+    entrypoint: ["/bin/sh", "/register-cdc.sh"]
+    environment:
+      CONNECT_URL: http://connect:8083
+      CDC_PASSWORD: ${CDC_PASSWORD}
+    volumes: ["./connect/register-cdc.sh:/register-cdc.sh:ro"]
+    restart: "no"
+    mem_limit: 128m
+    networks: [core-net]
+
+  minio:
+    # minio/minio đã bị gỡ khỏi Docker Hub/Quay -> dùng bản bitnamilegacy ghim đúng release 2025-04-22 (ghi vào báo cáo)
+    image: bitnamilegacy/minio:2025.4.22
+    profiles: [data, core]
+    environment:
+      MINIO_DEFAULT_BUCKETS: ""
+      MINIO_ROOT_USER: minio
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    volumes: [minio-data:/bitnami/minio/data]
+    ports: ["127.0.0.1:28103:9000", "127.0.0.1:28104:9001"]
+    mem_limit: 800m
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [core-net]
+
+  minio-init:
+    image: bitnamilegacy/minio-client:2025.4.16
+    profiles: [data, core]
+    depends_on:
+      minio: {condition: service_healthy}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        mc alias set local http://minio:9000 minio "$$MINIO_ROOT_PASSWORD" &&
+        for b in lake artifacts langfuse; do mc mb --ignore-existing local/$$b; done
+    environment:
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    restart: "no"
+    mem_limit: 128m
+    networks: [core-net]
+
+  qdrant:
+    image: qdrant/qdrant:v1.20.3
+    profiles: [data, core]
+    environment:
+      QDRANT__SERVICE__API_KEY: ${QDRANT_API_KEY}
+    volumes: [qdrant-data:/qdrant/storage]
+    ports: ["127.0.0.1:28107:6333"]
+    mem_limit: 1g
+    healthcheck:  # image không có curl -> thử mở cổng bằng bash
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/6333'"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [core-net, agents-net]
+
+  vllm-embedding:
+    image: vllm/vllm-openai-cpu:v0.35.0
+    profiles: [data, core]
+    command: ["--model", "/models/multilingual-minilm", "--runner", "pooling", "--served-model-name", "embed",
+              "--max-model-len", "512", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      VLLM_ALLOW_LONG_MAX_MODEL_LEN: "1"   # sentence-bert khai báo 128, nhưng BERT có 512 vị trí (đã kiểm chứng)
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+    volumes: ["./models:/models:ro"]
+    shm_size: 1g          # vLLM cần /dev/shm >= 160 MiB (mặc định Docker chỉ 64 MiB)
+    mem_limit: 5g
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8000/health >/dev/null"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 60s
+    networks: [models]
+
+  pipeline:
+    build: ./services/pipeline
+    profiles: [data]
+    depends_on:
+      postgres: {condition: service_healthy}
+      kafka: {condition: service_healthy}
+      minio-init: {condition: service_completed_successfully}
+    environment:
+      MINIO_ENDPOINT: minio:9000
+      MINIO_ROOT_USER: minio
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      KAFKA_BOOTSTRAP: kafka:9092
+      PIPELINE_TOKEN: ${PIPELINE_TOKEN}
+      SERVING_DB_URL: postgresql://ingest:${INGEST_DB_PASSWORD}@postgres:5432/capstone
+      DOCS_PATH: /data/docs.json
+      QDRANT_URL: http://qdrant:6333
+      QDRANT_API_KEY: ${QDRANT_API_KEY}
+      LITELLM_URL: http://litellm:4000
+      PIPELINE_LITELLM_KEY: ${PIPELINE_LITELLM_KEY:-${LITELLM_MASTER_KEY}}
+    volumes: ["./seed/out/docs.json:/data/docs.json:ro"]
+    ports: ["127.0.0.1:28116:8000"]
+    mem_limit: 2g
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    networks: [core-net, agents-net]
+
+  airflow-init:
+    <<: *airflow-common
+    entrypoint: ["/bin/bash", "-c", "airflow db migrate && airflow users create --username admin --role Admin --firstname a --lastname d --email admin@example.com --password \"$$AIRFLOW_ADMIN_PASSWORD\" || true"]
+    environment:
+      <<: *airflow-env
+      AIRFLOW_ADMIN_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD}
+    depends_on:
+      postgres: {condition: service_healthy}
+    restart: "no"
+
+  airflow-webserver:
+    <<: *airflow-common
+    command: webserver
+    depends_on:
+      airflow-init: {condition: service_completed_successfully}
+    ports: ["127.0.0.1:28102:8080"]
+    mem_limit: 1800m
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8080/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 40s
+
+  airflow-scheduler:
+    <<: *airflow-common
+    command: scheduler
+    depends_on:
+      airflow-init: {condition: service_completed_successfully}
+      pipeline: {condition: service_healthy}
+    mem_limit: 1800m
+
+volumes:
+  pg-data:
+  kafka-data:
+  minio-data:
+  qdrant-data:
+
+networks:
+  core-net:
+  agents-net:
+  models:
+    internal: true

@@ -1,0 +1,22 @@
+# CP3 Airflow - 2026-12-15T16:45:22+07:00
+    dag_id    |                run_id                |  state  
+--------------+--------------------------------------+---------
+ cdc_pipeline | scheduled__2026-12-15T09:43:00+00:00 | running
+ cdc_pipeline | scheduled__2026-12-15T09:42:00+00:00 | success
+ cdc_pipeline | scheduled__2026-12-15T09:41:00+00:00 | success
+ cdc_pipeline | scheduled__2026-12-15T09:40:00+00:00 | success
+ cdc_pipeline | scheduled__2026-12-15T09:39:00+00:00 | failed
+ cdc_pipeline | scheduled__2026-12-15T09:38:00+00:00 | failed
+(6 rows)
+
+# Lần chạy fail vì vượt trần: contract_check failed (try_number=1, KHÔNG retry), downstream upstream_failed
+     task_id      |      state      | try_number 
+------------------+-----------------+------------
+ bronze_to_silver | success         |          1
+ cdc_to_bronze    | success         |          1
+ contract_check   | failed          |          1
+ has_changes      | success         |          1
+ publish          | upstream_failed |          0
+ silver_to_gold   | upstream_failed |          0
+(6 rows)
+

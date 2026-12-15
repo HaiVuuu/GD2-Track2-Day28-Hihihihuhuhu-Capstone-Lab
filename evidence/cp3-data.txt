@@ -1,0 +1,30 @@
+# CP2 + CP3 (mặt phẳng dữ liệu) - 2026-12-15T16:43:43+07:00 - chạy: bash scripts/verify-data.sh
+== CP2: Debezium + 3 topic
+connector=RUNNING task=RUNNING
+  topic vin.crm.accounts offsets=209
+  topic vin.erp.orders offsets=2000
+  topic vin.erp.credit_requests offsets=300
+== CP3.1 sửa nguồn -> gold_version tăng (C-1006 credit 1800000000, gold v5)
+bronze=200 silver=200 contract=200 gold=200 publish=200 
+  [OK]   gold v5 -> v6, credit 1800000000 -> 1500000000
+  [OK]   serving.account_features khớp Gold (1500000000/6)
+== CP3.2 vượt trần phân khúc -> contract 422, Gold giữ nguyên, có quarantine
+  contract -> HTTP 422: {"message":"1 kiểm tra hợp đồng dữ liệu bị vi phạm","failed":[{"dataset":"accounts","check":"accounts_credit_within_segment_cap","violations":1,"sample":["C-1006"]}],"report":"contracts/20261215/0944172893
+  [OK]   contract trả 422
+  [OK]   Gold giữ nguyên v6
+  [OK]   quarantine/contract có 4 dòng
+  sửa lại nguồn...
+bronze=200 silver=200 contract=200 gold=200 publish=200 
+  [OK]   công bố lại Gold v7 sau khi sửa
+== CP3.3 xóa khách -> biến mất khỏi Gold
+  C-9999 có trong Gold trước khi xóa
+bronze=200 silver=200 contract=200 gold=200 publish=200 
+  [OK]   C-9999 đã biến mất khỏi Gold
+  [OK]   và khỏi serving.account_features
+== CP3.4 replay bronze 2 lần -> số dòng không đổi
+  [OK]   bronze/cdc 2513 = 2513 dòng
+  [OK]   chạy lại chuỗi không làm Gold đổi (v9)
+== Đối chiếu độc lập Gold vs SQL trực tiếp trên nguồn (confirmed+paid)
+  [OK]   confirmed_total/orders C-1006: SQL=10793000000/15 Gold=10793000000/15
+
+KẾT QUẢ: ĐẠT
