@@ -1,0 +1,15 @@
+name: Platform checks
+on: [push, pull_request]
+jobs:
+  platform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: make init-env check
+      - run: docker compose --profile core --profile data --profile agents --profile observability config --quiet
+      - run: docker run --rm --entrypoint promtool -w /etc/prometheus -v "$PWD/infra/prometheus:/etc/prometheus:ro" prom/prometheus:v3.5.0 check rules /etc/prometheus/slo.yaml
+      - run: docker run --rm --entrypoint promtool -w /etc/prometheus -v "$PWD/infra/prometheus:/etc/prometheus:ro" prom/prometheus:v3.5.0 test rules /etc/prometheus/slo.test.yaml
+      - run: docker run --rm --entrypoint promtool -v "$PWD/infra/prometheus:/etc/prometheus:ro" -v "$PWD/.work/prometheus-secrets:/run/secrets:ro" prom/prometheus:v3.5.0 check config /etc/prometheus/prometheus.yml

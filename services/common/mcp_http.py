@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from typing import Any, Awaitable, Callable
 
 from fastapi import FastAPI, Request, Response
+from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 
 from services.common.auth import (
@@ -54,7 +55,7 @@ def _extract_mcp_auth_header(request: Request, server_name: str) -> str | None:
 
 
 def _jsonrpc_result(req_id: Any, result: Any) -> JSONResponse:
-    return JSONResponse({"jsonrpc": "2.0", "id": req_id, "result": result})
+    return JSONResponse(jsonable_encoder({"jsonrpc": "2.0", "id": req_id, "result": result}))
 
 
 def _jsonrpc_error(req_id: Any, code: int, message: str, status_code: int = 200) -> JSONResponse:

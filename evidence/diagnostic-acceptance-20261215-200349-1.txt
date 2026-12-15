@@ -1,0 +1,16 @@
+Run: 20261215-200349-1
+[RUN] #06 memory_after_restart
+[FAIL] #06 memory_after_restart: ReadTimeout
+CASE_DETAIL #06: timed out
+
+=== ACCEPTANCE TEST SUMMARY: 0/1 PASSED ===
+  [FAIL] #06 memory_after_restart (120.03s) — timed out
+[
+  {
+    "number": 6,
+    "name": "memory_after_restart",
+    "passed": false,
+    "seconds": 120.03,
+    "detail": "timed out"
+  }
+]

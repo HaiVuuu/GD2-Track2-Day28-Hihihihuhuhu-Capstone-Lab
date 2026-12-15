@@ -1,0 +1,19 @@
+2026-12-15 20:29:32 +0700
+Prometheus: 10/10 targets UP
+SLO rules: loaded, evaluation healthy
+Panel Targets UP: samples present
+Panel Agent QPS: samples present
+Panel Agent p95 (s): samples present
+Panel Denied tools: samples present
+Panel Pipeline steps: samples present
+Panel Gold version: samples present
+Panel CDC delay (s): samples present
+Panel Sandbox runs: samples present
+Panel A2A tasks: samples present
+Panel LiteLLM spend (USD): samples present
+Panel LiteLLM tokens: samples present
+Panel Qdrant collections: samples present
+Panel Availability (1h): samples present
+Panel MCP calls: samples present
+Panel LiteLLM p95 (s): samples present
+Langfuse: agent-chat, sessionId, tool span and LiteLLM trace present

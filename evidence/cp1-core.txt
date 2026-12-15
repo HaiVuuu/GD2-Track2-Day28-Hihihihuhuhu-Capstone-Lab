@@ -1,0 +1,9 @@
+2026-12-15 20:29:29 +0700
+Qdrant missing key and LiteLLM invalid key: rejected
+AGENT_LITELLM_KEY: max_budget=1.0 USD; spend=0.07133359999999998 USD
+RESEARCH_LITELLM_KEY: max_budget=0.5 USD; spend=0.0030094 USD
+EMBED_LITELLM_KEY: max_budget=0.1 USD; spend=0.0 USD
+Alias embed: 384 dimensions
+Alias llm: provider completion received (content omitted)
+Postgres: logical WAL, vector extension enabled
+LiteLLM /metrics/: litellm_* present

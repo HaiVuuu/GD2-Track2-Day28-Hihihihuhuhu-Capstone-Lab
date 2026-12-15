@@ -1,36 +1,68 @@
-# Capstone Day 28 · Trợ lý dữ liệu nội bộ (repo học viên)
+# Day 28 · Trợ lý dữ liệu nội bộ — Hihihihuhuhu
 
-Nhóm 3–6 người dựng lại **toàn bộ** một nền tảng "trợ lý dữ liệu nội bộ" chạy bằng Docker Compose trên laptop, rồi nộp **link repo công khai** lên LMS.
+Nền tảng CRM/ERP → CDC → Delta Lake → Agent, với JWT/RBAC, HITL, sandbox, metrics và trace. Phân công đầy đủ tại [TASK.md](TASK.md), hợp đồng tại [docs/](docs/ARCHITECTURE.md).
 
-> Repo này **không chứa code chạy được**. Chỉ có đặc tả, pseudo code, hướng dẫn, bộ test chấp nhận (mô tả) và rubric. Compose, Dockerfile, SQL, Python, YAML cấu hình: nhóm tự viết.
+**Trạng thái 15/12/2026:** đã nghiệm thu kỹ thuật CP1–CP7, **10/10 acceptance trong 3 lần liên tiếp**, 22 dịch vụ healthy, Prometheus 10/10 và alert firing/resolved thực. Data của Hùng đã tích hợp. [Báo cáo và số đo](submission/REPORT.md), [checklist bàn giao](docs/READINESS.md), [PR#3 chờ review nhóm](https://github.com/HaiVuuu/K5-Track2-Day28-Hihihihuhuhu-Capstone-Lab/pull/3).
 
-## Bài toán
+## Chạy từ máy mới (9 lệnh)
 
-Một nhà phân phối thiết bị văn phòng cần trợ lý trả lời bằng tiếng Việt về khách hàng, đơn hàng, hạn mức tín dụng và chính sách nội bộ; được phép đề xuất **nâng hạn mức** nhưng chỉ ghi vào ERP sau khi người có quyền duyệt. Mọi câu trả lời phải đi qua dữ liệu thật của hệ thống (CRM/ERP -> CDC -> lakehouse Gold), có phân quyền, có vết (trace) và đo được (metrics).
+Cần Git, Python ≥3.11, Docker Compose v2.24+; Docker Desktop đang chạy, cấp ≥12 GiB RAM, 6 CPU. Cấp đủ RAM và cấu hình LLM trước khi bật toàn hệ.
 
-## Hệ thống cần dựng (22 container, ~9 GiB RAM đo thực tế)
-
+```bash
+ git clone https://github.com/HaiVuuu/K5-Track2-Day28-Hihihihuhuhu-Capstone-Lab.git
+ cd K5-Track2-Day28-Hihihihuhuhu-Capstone-Lab
+ python3 -m venv .venv
+ . .venv/bin/activate
+ pip install -r tests/requirements-dev.txt huggingface-hub
+ make init-env
+ ${EDITOR:-vi} .llm.env
+ make models
+ make up && make verify && make test
 ```
-Postgres(CRM,ERP) --Debezium--> Kafka --> Bronze -> Silver -> [contract] -> Gold -> publish   (Delta trên MinIO, Airflow điều phối)
-Tài liệu chính sách --> embed (LiteLLM -> vLLM embedding) --> Qdrant (lọc theo vai trò)
-Agent API (FastAPI + LangChain/LangGraph, nhớ hội thoại trong Postgres, duyệt người trước khi ghi)
-   -> LiteLLM gateway (alias `llm` -> nhà cung cấp mô hình của nhóm: OpenRouter, OpenAI, Anthropic...) -> 3 MCP server (data / knowledge / actions) -> Postgres, Gold, Qdrant
-   -> sandbox-runner (chạy Python lạ, không mạng) ; research-agent (A2A)
-Prometheus + Grafana (SLO) ; Langfuse (+ClickHouse, Redis) trace
+
+Trong `.llm.env`, điền `LLM_MODEL` (cú pháp LiteLLM `provider/model`), `LLM_API_KEY`, `LLM_INPUT_COST`, `LLM_OUTPUT_COST` theo giá thực của nhà cung cấp, đơn vị USD/token. Ví dụ Gemini AI Studio: `LLM_MODEL=gemini/gemini-3.5-flash-lite`; dùng giá hiện hành của model đã chọn, không dùng tên OpenAI với key Gemini. Key nhà cung cấp chỉ vào LiteLLM. Hai file secret có quyền `600`, không được commit. `make init-env` bảo toàn secret đã tồn tại.
+
+Trên Apple Silicon, lifecycle tự ghép `docker-compose.arm64.yml`: server Sentence Transformers chạy native CPU, cùng model/revision, vector chuẩn hóa 384 chiều và API OpenAI. Compose gốc giữ vLLM CPU cho x86.
+
+`make up` kiểm tra phụ thuộc, chờ core khỏe, tạo bucket và virtual key, đăng ký CDC rồi bật phần còn lại. Gọi lại không xóa volume hoặc đặt lại ngân sách đã dùng. `make stop` giữ dữ liệu; `make status` liệt kê cả job. Không có lệnh tự xóa volume.
+
+Chọn profile bằng `make PROFILES="core observability" up` hoặc `make PROFILES="core agents" up`; các profile có phụ thuộc nên giữ `core`. Cấu hình đủ 23 service: **22 thường trực + 1 job CDC chạy một lần**; client bootstrap MinIO là container tạm `--rm`.
+
+## Cổng localhost
+
+| Cổng | Dịch vụ | Cổng | Dịch vụ |
+|---|---|---|---|
+| 28101 | Agent API | 28102 | Airflow |
+| 28103 | MinIO API | 28104 | MinIO Console |
+| 28105 | Grafana | 28106 | Prometheus |
+| 28107 | Qdrant | 28108 | LiteLLM |
+| 28109 | Langfuse | 28111 | Research A2A |
+| 28112 | MCP Data | 28113 | MCP Knowledge |
+| 28114 | MCP Actions | 28115 | Debezium Connect |
+| 28116 | Pipeline | | |
+
+Grafana: `admin` / `GRAFANA_ADMIN_PASSWORD`; Airflow: `admin` / `AIRFLOW_ADMIN_PASSWORD`; Langfuse: `minh@day28.local` / `LANGFUSE_ADMIN_PASSWORD`. Đọc mật khẩu trong `.env` tại máy của bạn. Postgres, Kafka, Redis, ClickHouse, embedding và sandbox không publish cổng host.
+
+## Kiểm tra và bằng chứng
+
+```bash
+make check                              # offline: topology và quét secret
+python -m pytest tests -q               # test offline, không gọi LLM
+make cp1                               # kiểm tra thật, gọi một chat ngắn có tính phí
+make cp6                               # 10 targets, >=12 panel có mẫu hữu hạn, trace/tool/session
+make alert-drill                       # dừng pipeline tạm, đợi ScrapeDown firing, luôn bật lại
+make test-three                        # 3 lần acceptance liên tiếp; dừng ngay khi fail
+make evidence                          # trạng thái/RAM container của project
 ```
 
-![Tổng quan kiến trúc](assets/diagrams/overview.png)
+Các checkpoint chỉ ghi kết quả quan sát được vào `evidence/`, không ghi token hay nội dung phản hồi LLM. `make cp6` cần đã phát sinh chat/tool/sandbox/A2A trước đó; panel chưa có dữ liệu sẽ được báo rõ. Bằng chứng CP2–CP5 local nằm trong `evidence/`; trạng thái nghiệm thu cuối cùng ở báo cáo. [Kịch bản demo](docs/DEMO.md).
 
-## Đọc theo thứ tự
+## Thành viên
 
-1. [guides/00-SETUP-LAPTOP.md](guides/00-SETUP-LAPTOP.md) : máy, Docker, API key mô hình của nhóm, chia vai
-2. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/SERVICES.md](docs/SERVICES.md) : kiến trúc, danh sách service, cổng, phiên bản
-3. [docs/DATA-SPEC.md](docs/DATA-SPEC.md), [docs/API-SPEC.md](docs/API-SPEC.md) : dữ liệu và hợp đồng API
-4. [guides/PHASES.md](guides/PHASES.md) : 7 chặng với checkpoint tự kiểm
-5. [pseudocode/](pseudocode/) : thuật toán từng thành phần (không phải code để chép)
-6. [tests/ACCEPTANCE.md](tests/ACCEPTANCE.md) : 10 case chấp nhận + cách giảng viên chấm
-7. [RUBRIC.md](RUBRIC.md), [SUBMISSION.md](SUBMISSION.md), [TROUBLESHOOTING.md](TROUBLESHOOTING.md)
+| Thành viên | MSSV | Phần chính |
+|---|---|---|
+| Nguyễn Đình Vũ Hải | 2A202603820 | Agent, MCP/A2A, sandbox, acceptance |
+| Vũ Tiến Hùng | 2A202603882 | Data, CDC, lakehouse, Airflow, embedding |
+| Nguyễn Đình Minh | 2A202603867 | Platform, LiteLLM, observability, tích hợp/báo cáo |
 
-## Quy trình làm việc
-
-Một người tạo repo công khai của nhóm từ repo này (Use this template / fork), mời các bạn còn lại. Mỗi vai một nhánh, hợp nhất bằng Pull Request có review chéo (lịch sử commit là bằng chứng đóng góp). Điền [TEAM.md](TEAM.md). Không commit bí mật (`.env`, khóa mô hình): repo công khai, lộ khóa là bị trừ điểm nặng và khóa bị thu hồi.
+Thông tin GitHub và review chéo tại [TEAM.md](TEAM.md). Đặc tả gốc: [services](docs/SERVICES.md), [API](docs/API-SPEC.md), [data](docs/DATA-SPEC.md), [acceptance](tests/ACCEPTANCE.md), [rubric](RUBRIC.md), [nộp bài](SUBMISSION.md).

@@ -1,0 +1,164 @@
+{
+  "timestamp": "2026-12-15 20:31:25 +0700",
+  "services": [
+    {
+      "service": "agent-api",
+      "memory": "115.6MiB / 512MiB",
+      "cpu": "0.24%"
+    },
+    {
+      "service": "airflow-scheduler",
+      "memory": "494.5MiB / 1.758GiB",
+      "cpu": "3.64%"
+    },
+    {
+      "service": "airflow-webserver",
+      "memory": "959.9MiB / 1.758GiB",
+      "cpu": "0.21%"
+    },
+    {
+      "service": "clickhouse",
+      "memory": "677.3MiB / 3GiB",
+      "cpu": "5.84%"
+    },
+    {
+      "service": "connect",
+      "memory": "725.8MiB / 1.27GiB",
+      "cpu": "1.29%"
+    },
+    {
+      "service": "grafana",
+      "memory": "113.5MiB / 512MiB",
+      "cpu": "0.26%"
+    },
+    {
+      "service": "kafka",
+      "memory": "437.7MiB / 1.172GiB",
+      "cpu": "3.47%"
+    },
+    {
+      "service": "langfuse-web",
+      "memory": "1.021GiB / 3GiB",
+      "cpu": "0.64%"
+    },
+    {
+      "service": "langfuse-worker",
+      "memory": "357MiB / 1.465GiB",
+      "cpu": "2.67%"
+    },
+    {
+      "service": "litellm",
+      "memory": "886.6MiB / 2GiB",
+      "cpu": "11.04%"
+    },
+    {
+      "service": "mcp-actions",
+      "memory": "47.29MiB / 384MiB",
+      "cpu": "0.20%"
+    },
+    {
+      "service": "mcp-data",
+      "memory": "52.35MiB / 384MiB",
+      "cpu": "0.19%"
+    },
+    {
+      "service": "mcp-knowledge",
+      "memory": "47.61MiB / 384MiB",
+      "cpu": "0.16%"
+    },
+    {
+      "service": "minio",
+      "memory": "356MiB / 800MiB",
+      "cpu": "0.06%"
+    },
+    {
+      "service": "pipeline",
+      "memory": "136.9MiB / 2GiB",
+      "cpu": "0.21%"
+    },
+    {
+      "service": "postgres",
+      "memory": "154.4MiB / 1GiB",
+      "cpu": "1.27%"
+    },
+    {
+      "service": "prometheus",
+      "memory": "77.18MiB / 512MiB",
+      "cpu": "2.27%"
+    },
+    {
+      "service": "qdrant",
+      "memory": "289MiB / 1GiB",
+      "cpu": "0.13%"
+    },
+    {
+      "service": "redis",
+      "memory": "16.05MiB / 256MiB",
+      "cpu": "0.33%"
+    },
+    {
+      "service": "research-agent",
+      "memory": "45.6MiB / 384MiB",
+      "cpu": "0.16%"
+    },
+    {
+      "service": "sandbox-runner",
+      "memory": "51.81MiB / 384MiB",
+      "cpu": "0.19%"
+    },
+    {
+      "service": "vllm-embedding",
+      "memory": "672.7MiB / 2GiB",
+      "cpu": "0.28%"
+    }
+  ],
+  "memory_mib_sum": 7760.29,
+  "virtual_keys": [
+    {
+      "key_alias": "AGENT_LITELLM_KEY",
+      "max_budget_usd": 1.0,
+      "spend_usd": 0.07133879999999998
+    },
+    {
+      "key_alias": "RESEARCH_LITELLM_KEY",
+      "max_budget_usd": 0.5,
+      "spend_usd": 0.0030094
+    },
+    {
+      "key_alias": "EMBED_LITELLM_KEY",
+      "max_budget_usd": 0.1,
+      "spend_usd": 0.0
+    }
+  ],
+  "spend_usd_sum": 0.07434819999999998,
+  "docker_memory_bytes": 12793094144,
+  "sandbox_probe": {
+    "kernel": "6.12.5-linuxkit",
+    "runtime": "runc"
+  },
+  "health": {
+    "agent-api": "healthy",
+    "airflow-scheduler": "healthy",
+    "airflow-webserver": "healthy",
+    "clickhouse": "healthy",
+    "connect": "healthy",
+    "grafana": "healthy",
+    "kafka": "healthy",
+    "langfuse-web": "healthy",
+    "langfuse-worker": "healthy",
+    "litellm": "healthy",
+    "mcp-actions": "healthy",
+    "mcp-data": "healthy",
+    "mcp-knowledge": "healthy",
+    "minio": "healthy",
+    "pipeline": "healthy",
+    "postgres": "healthy",
+    "prometheus": "healthy",
+    "qdrant": "healthy",
+    "redis": "healthy",
+    "research-agent": "healthy",
+    "sandbox-runner": "healthy",
+    "vllm-embedding": "healthy"
+  },
+  "oom_killed": false
+}

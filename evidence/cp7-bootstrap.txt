@@ -1,0 +1,11 @@
+2026-12-15 20:19:07 +0700
+bronze: {"changed": false, "rows": 0, "quarantined": 0}
+silver: {"changed": true, "rows": {"accounts": 200, "orders": 2000, "credit_requests": 300}}
+contract: {"checks": 20, "changed": true}
+gold: {"changed": false, "gold_version": 0, "rows": 200}
+publish: {"changed": true, "gold_version": 0, "accounts": 200}
+docs_bronze: {"changed": false, "rows": 0}
+docs_silver: {"changed": true, "rows": 45}
+docs_contract: {"checks": 5, "changed": true}
+docs_embed: {"changed": false, "embedded": 0}
+PASS: CDC -> Gold/serving and documents -> LiteLLM embed -> Qdrant initialized

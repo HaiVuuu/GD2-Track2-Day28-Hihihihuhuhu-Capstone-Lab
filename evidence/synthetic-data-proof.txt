@@ -1,0 +1,4 @@
+PASS: selected CRM row exactly matches committed public seed for id/name/region/segment/status/credit.
+Source: seed/generate.py (deterministic fictitious generator), seed/out/seed.sql (tracked public lab data).
+docs/DATA-SPEC.md explicitly requires 200 fictitious Vietnamese companies.
+No real/private customer data or credentials are in the selected record.

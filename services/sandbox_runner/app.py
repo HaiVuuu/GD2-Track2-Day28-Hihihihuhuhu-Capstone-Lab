@@ -89,7 +89,7 @@ class DockerSandboxExecutor:
         try:
             container = client.containers.create(
                 image=self.image,
-                command=["python", "-I", "-c", code],
+                command=["python", "-u", "-I", "-c", code],
                 network_mode="none",
                 read_only=True,
                 cap_drop=["ALL"],

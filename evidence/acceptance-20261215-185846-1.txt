@@ -1,0 +1,5 @@
+Run: 20261215-185846-1
+[PASS] #01 crm_lookup
+[PASS] #02 gold_revenue_lineage
+[FAIL] #03 policy_grounded: AssertionError
+CASE_DETAIL #03: /tools/call get_document failed: 400 {"detail":""}

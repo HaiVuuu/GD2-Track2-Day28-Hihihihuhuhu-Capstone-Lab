@@ -1,0 +1,5 @@
+Run: 20261215-183938-1
+[FAIL] #01 crm_lookup: AssertionError
+[FAIL] #02 gold_revenue_lineage: RemoteProtocolError
+[FAIL] #03 policy_grounded: AssertionError
+[FAIL] #04 credit_request_idempotent: AssertionError

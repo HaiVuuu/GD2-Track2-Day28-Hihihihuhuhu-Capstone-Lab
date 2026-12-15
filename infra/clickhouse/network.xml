@@ -1,0 +1,10 @@
+<clickhouse>
+  <!-- Docker Desktop has IPv6 disabled. Small lab: avoid hundreds of idle workers. -->
+  <listen_host replace="replace">0.0.0.0</listen_host>
+  <background_schedule_pool_size>16</background_schedule_pool_size>
+  <background_buffer_flush_schedule_pool_size>4</background_buffer_flush_schedule_pool_size>
+  <background_message_broker_schedule_pool_size>4</background_message_broker_schedule_pool_size>
+  <background_distributed_schedule_pool_size>4</background_distributed_schedule_pool_size>
+  <max_thread_pool_size>256</max_thread_pool_size>
+  <max_thread_pool_free_size>32</max_thread_pool_free_size>
+</clickhouse>

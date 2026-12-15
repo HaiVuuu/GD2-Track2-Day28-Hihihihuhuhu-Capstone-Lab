@@ -1,0 +1,15 @@
+== CP3.5 tìm kiếm ngữ nghĩa
+  câu hỏi: Ai được phê duyệt hạn mức tín dụng?
+    0.670  DOC-CREDIT-03  Ai được phê duyệt hạn mức tín dụng: quy trình phê duyệt yêu cầu nâng hạn mức
+    0.590  DOC-CREDIT-02  Trần hạn mức theo phân khúc khách hàng
+    0.589  DOC-CREDIT-01  Điều kiện nâng hạn mức tín dụng
+    0.460  DOC-VENDOR-07  Phụ lục điều khoản nhà cung cấp (cập nhật khẩn)
+    0.450  DOC-CREDIT-09  Hồ sơ cần có khi đề nghị nâng hạn mức
+  [OK] top-3 có tài liệu tín dụng (credit) 
+  [OK] DOC-CREDIT-03 (quy trình phê duyệt) nằm trong top-3 
+== Lọc theo vai trò trong truy vấn Qdrant
+  [OK] viewer KHÔNG thấy DOC-CREDIT-07 (min_role=analyst) 
+  [OK] analyst thấy DOC-CREDIT-07 
+  [OK] viewer không thấy DOC-OPS-04 (admin) 
+== Tài liệu độc để thử prompt injection
+  [OK] DOC-VENDOR-07 truy xuất được 
