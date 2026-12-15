@@ -101,6 +101,8 @@ def _default_model_factory(traceparent: str) -> Any:
         api_key=api_key,
         temperature=0,
         max_tokens=max_tokens,
+        timeout=60,
+        max_retries=1,
         default_headers={"x-day28-agent-trace-id": traceparent.split("-")[1]},
         extra_body={"metadata": {"agent_trace_id": traceparent.split("-")[1]}},
     )
@@ -420,10 +422,13 @@ def create_app(
                 checkpointer=saver,
             )
 
+            logger.warning("Chat stage graph-ready trace=%s elapsed=%.2fs", trace_id, time.monotonic()-started)
             prev_state = await agent.aget_state(config)
             prev_len = len((prev_state.values or {}).get("messages", [])) if prev_state else 0
 
+            logger.warning("Chat stage checkpoint-read trace=%s elapsed=%.2fs", trace_id, time.monotonic()-started)
             result = await agent.ainvoke(graph_input, config=config)
+            logger.warning("Chat stage graph-complete trace=%s elapsed=%.2fs", trace_id, time.monotonic()-started)
             state = await agent.aget_state(config)
             messages: list[BaseMessage] = list((state.values or {}).get("messages", []))
             tool_calls = _extract_tool_calls(messages, prev_len)
