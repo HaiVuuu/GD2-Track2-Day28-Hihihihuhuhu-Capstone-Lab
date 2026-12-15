@@ -58,3 +58,5 @@ CI tự kiểm Compose, scan cấu hình/secret và promtool; không cần API k
 ## Apple Silicon và provider đã nghiệm thu
 
 vLLM amd64 không sẵn sàng trên Rosetta; override ARM64 dùng Sentence Transformers native, cùng model/revision 384 chiều, offline và chỉ truy cập qua LiteLLM. Giá Gemini hiện cấu hình USD/token: input 0.00000030, output 0.00000250; đây là ước tính theo bảng giá, không khẳng định số tiền thực bị trừ ở free tier. `drop_params` bỏ temperature không được Gemini hỗ trợ.
+
+Redis của Langfuse dùng `REDIS_SOCKET_TIMEOUT_MS=0` để socket watchdog không cắt kết nối queue đang chờ; vẫn giữ healthcheck và xác thực Redis. Cấu hình theo [tài liệu Langfuse](https://langfuse.com/self-hosting/configuration).

@@ -856,7 +856,8 @@
         "LANGFUSE_INIT_USER_EMAIL": "minh@day28.local",
         "LANGFUSE_INIT_USER_NAME": "Minh",
         "LANGFUSE_INIT_USER_PASSWORD": "${LANGFUSE_ADMIN_PASSWORD}",
-        "HOSTNAME": "0.0.0.0"
+        "HOSTNAME": "0.0.0.0",
+        "REDIS_SOCKET_TIMEOUT_MS": "0"
       },
       "depends_on": {
         "postgres": {
@@ -934,7 +935,8 @@
         "LANGFUSE_INIT_PROJECT_SECRET_KEY": "${LANGFUSE_SECRET_KEY}",
         "LANGFUSE_INIT_USER_EMAIL": "minh@day28.local",
         "LANGFUSE_INIT_USER_NAME": "Minh",
-        "LANGFUSE_INIT_USER_PASSWORD": "${LANGFUSE_ADMIN_PASSWORD}"
+        "LANGFUSE_INIT_USER_PASSWORD": "${LANGFUSE_ADMIN_PASSWORD}",
+        "REDIS_SOCKET_TIMEOUT_MS": "0"
       },
       "depends_on": {
         "postgres": {
