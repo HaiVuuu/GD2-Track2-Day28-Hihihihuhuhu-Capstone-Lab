@@ -23,7 +23,9 @@ for name,s in services.items():
   assert path.exists(), f'Missing build file: {path.relative_to(root)}'
  for mount in s.get('volumes', []):
   source = mount.split(':', 1)[0]
-  if source.startswith('./'): assert (root/source).exists(), f'{name}: missing bind mount {source}'
+  # Downloaded model files are validated by preflight, not the offline CI check.
+  if source.startswith('./') and source != './models' and not source.startswith('./models/'):
+   assert (root/source).exists(), f'{name}: missing bind mount {source}'
 assert set(services['vllm-embedding']['networks'])=={'models'}
 assert set(n for n,s in services.items() if 'models' in s['networks'])=={'litellm','vllm-embedding'}
 p=load('infra/prometheus/prometheus.yml');assert len(p['scrape_configs'])==10
